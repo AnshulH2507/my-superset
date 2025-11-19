@@ -28,6 +28,7 @@ x-superset-volumes:
   &superset-volumes # /app/pythonpath_docker will be appended to the PYTHONPATH in the final container
   - ./docker:/app/docker
   - superset_home:/app/superset_home
+  - ./docker/pythonpath_dev:/app/pythonpath # <--- CRITICAL: This loads your custom config file
 
 x-common-build: &common-build
   context: .
@@ -76,6 +77,11 @@ services:
       superset-init:
         condition: service_completed_successfully
     volumes: *superset-volumes
+    # --- NEW ENVIRONMENT SECTION ---
+    environment:
+      CYPRESS_INSTALL_BINARY: 0
+      SUPERSET_LOAD_EXAMPLES: "no" # <--- Disables example data to save RAM
+      SUPERSET_SECRET_KEY: "I9Q3+QkfCMLaYQ/9o8pZ7a6Yx35A0fozPf4VeptbLzZTZYKPzazBs1iT" # <--- CRITICAL: Set your generated secret key here
 
   superset-init:
     container_name: superset_init
@@ -98,6 +104,11 @@ services:
     volumes: *superset-volumes
     healthcheck:
       disable: true
+    # --- NEW ENVIRONMENT SECTION ---
+    environment:
+      CYPRESS_INSTALL_BINARY: 0
+      SUPERSET_LOAD_EXAMPLES: "no" # <--- Must be here too for init to skip loading
+      SUPERSET_SECRET_KEY: "I9Q3+QkfCMLaYQ/9o8pZ7a6Yx35A0fozPf4VeptbLzZTZYKPzazBs1iT" # <--- Must match the key above
 
   superset-worker:
     build:
@@ -123,6 +134,10 @@ services:
           "CMD-SHELL",
           "celery -A superset.tasks.celery_app:app inspect ping -d celery@$$HOSTNAME",
         ]
+    # --- NEW ENVIRONMENT SECTION ---
+    environment:
+      CYPRESS_INSTALL_BINARY: 0
+      SUPERSET_SECRET_KEY: "I9Q3+QkfCMLaYQ/9o8pZ7a6Yx35A0fozPf4VeptbLzZTZYKPzazBs1iT" # <--- Must match the key above
 
   superset-worker-beat:
     build:
@@ -144,6 +159,10 @@ services:
     volumes: *superset-volumes
     healthcheck:
       disable: true
+    # --- NEW ENVIRONMENT SECTION ---
+    environment:
+      CYPRESS_INSTALL_BINARY: 0
+      SUPERSET_SECRET_KEY: "I9Q3+QkfCMLaYQ/9o8pZ7a6Yx35A0fozPf4VeptbLzZTZYKPzazBs1iT" # <--- Must match the key above
 
 volumes:
   superset_home:
