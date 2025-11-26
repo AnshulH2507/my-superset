@@ -32,14 +32,22 @@ FEATURE_FLAGS = {
 }
 
 # ---------------------------------------------------------
-# 3. PUBLIC ACCESS (Talisman & Headers)
+# 3. SECURITY & EMBEDDING CONFIGURATION
 # ---------------------------------------------------------
-# Since you are accessing via HTTP (IP address) initially, 
-# we disable Talisman to prevent HTTPS enforcement errors.
-# Once you have a domain + SSL, set this to True.
-TALISMAN_ENABLED = True 
+TALISMAN_ENABLED = True
 
-# Allow Superset to be displayed in an iframe (Essential for embedding)
+TALISMAN_CONFIG = {
+    # "None" removes the strict CSP policy that blocks external scripts
+    "content_security_policy": None,
+    
+    # "None" removes the X-Frame-Options header entirely, allowing embedding anywhere
+    "frame_options": None,
+    
+    # Enforce HTTPS
+    "force_https": True
+}
+
+# Ensure this is also present to be safe
 HTTP_HEADERS = {
     "X-Frame-Options": "ALLOWALL"
 }
