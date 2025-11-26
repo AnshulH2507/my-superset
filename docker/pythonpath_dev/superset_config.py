@@ -10,7 +10,10 @@ SECRET_KEY = os.environ.get("SUPERSET_SECRET_KEY", "CHANGE_THIS_TO_A_LONG_RANDOM
 
 # Disable the "Row Limit" warning for large datasets
 ROW_LIMIT = 5000
-
+# COOKIE SETTINGS FOR HTTPS
+    SESSION_COOKIE_SAMESITE = 'None'
+    SESSION_COOKIE_SECURE = True
+    SESSION_COOKIE_HTTPONLY = True
 # ---------------------------------------------------------
 # 2. EMBEDDING & CORS (Critical for Phase 5)
 # ---------------------------------------------------------
@@ -34,7 +37,7 @@ FEATURE_FLAGS = {
 # Since you are accessing via HTTP (IP address) initially, 
 # we disable Talisman to prevent HTTPS enforcement errors.
 # Once you have a domain + SSL, set this to True.
-TALISMAN_ENABLED = False 
+TALISMAN_ENABLED = True 
 
 # Allow Superset to be displayed in an iframe (Essential for embedding)
 HTTP_HEADERS = {
