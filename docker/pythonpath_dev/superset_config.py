@@ -11,9 +11,9 @@ SECRET_KEY = os.environ.get("SUPERSET_SECRET_KEY", "CHANGE_THIS_TO_A_LONG_RANDOM
 # Disable the "Row Limit" warning for large datasets
 ROW_LIMIT = 5000
 # COOKIE SETTINGS FOR HTTPS
-    SESSION_COOKIE_SAMESITE = 'None'
-    SESSION_COOKIE_SECURE = True
-    SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'None'
+SESSION_COOKIE_SECURE = True
+SESSION_COOKIE_HTTPONLY = True
 # ---------------------------------------------------------
 # 2. EMBEDDING & CORS (Critical for Phase 5)
 # ---------------------------------------------------------
