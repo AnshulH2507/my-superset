@@ -1,60 +1,63 @@
 import os
-ENABLE_PROXY_FIX = True
-# ---------------------------------------------------------
-# 1. CORE & SECURITY
-# ---------------------------------------------------------
-# A random secret key to sign cookies.
-# In production, this should be set as an Env Var, but for this setup,
-# we will set a default if the env var is missing.
-SECRET_KEY = os.environ.get("SUPERSET_SECRET_KEY", "CHANGE_THIS_TO_A_LONG_RANDOM_STRING")
 
-# Disable the "Row Limit" warning for large datasets
+# ---------------------------------------------------------
+# 1. CRITICAL: PROXY & HTTPS FIXES
+# ---------------------------------------------------------
+# Tells Superset to trust Nginx headers (fixes 401/Invalid Password)
+ENABLE_PROXY_FIX = True
+# Enforce HTTPS for all internal links
+PREFERRED_URL_SCHEME = 'https'
+
+# ---------------------------------------------------------
+# 2. CORE SETTINGS
+# ---------------------------------------------------------
+SECRET_KEY = os.environ.get("SUPERSET_SECRET_KEY", "CHANGE_THIS_TO_A_LONG_RANDOM_STRING")
 ROW_LIMIT = 5000
-# COOKIE SETTINGS FOR HTTPS
-SESSION_COOKIE_SAMESITE = 'None'
-SESSION_COOKIE_SECURE = True
-SESSION_COOKIE_HTTPONLY = True
+
+# ---------------------------------------------------------
+# 3. IFRAME LOGIN & COOKIE FIXES (The "Nuclear" Option)
+# ---------------------------------------------------------
+# DISABLING CSRF IS REQUIRED FOR IFRAME LOGINS TO WORK
+# This fixes the "Invalid Password" loop
+WTF_CSRF_ENABLED = False
+
+# Cookie settings to allow cross-domain embedding
+SESSION_COOKIE_SAMESITE = 'None'  # Must be string 'None'
+SESSION_COOKIE_SECURE = True      # Must be True for 'None' to work
+SESSION_COOKIE_HTTPONLY = True    # Good for security
+
+# Allow Public users to view dashboards (Optional but recommended)
 PUBLIC_ROLE_LIKE_GAMMA = True
+
 # ---------------------------------------------------------
-# 2. EMBEDDING & CORS (Critical for Phase 5)
+# 4. SECURITY & EMBEDDING (TALISMAN)
 # ---------------------------------------------------------
-# Allow your frontend (Vercel) to talk to Superset
+TALISMAN_ENABLED = True
+
+TALISMAN_CONFIG = {
+    # Remove strict policies that block iframes
+    "content_security_policy": None,
+    "frame_options": None,
+    "force_https": True
+}
+
+# ---------------------------------------------------------
+# 5. CORS (Cross-Origin Resource Sharing)
+# ---------------------------------------------------------
 ENABLE_CORS = True
 CORS_OPTIONS = {
     "supports_credentials": True,
     "allow_headers": ["*"],
     "resources": ["*"],
-    "origins": ["http://localhost:3000", "*"] 
+    "origins": ["http://localhost:3000", "https://localhost:3000", "*"] 
 }
 
-# Enable the Embedded feature flag
+# Enable the Embedded feature flag (for specific embedded dashboards)
 FEATURE_FLAGS = {
     "EMBEDDED_SUPERSET": True
 }
 
 # ---------------------------------------------------------
-# 3. SECURITY & EMBEDDING CONFIGURATION
+# 6. DATABASE & PERFORMANCE
 # ---------------------------------------------------------
-TALISMAN_ENABLED = True
-
-TALISMAN_CONFIG = {
-    # "None" removes the strict CSP policy that blocks external scripts
-    "content_security_policy": None,
-    
-    # "None" removes the X-Frame-Options header entirely, allowing embedding anywhere
-    "frame_options": None,
-    
-    # Enforce HTTPS
-    "force_https": True
-}
-
-# Ensure this is also present to be safe
-HTTP_HEADERS = {
-    "X-Frame-Options": "ALLOWALL"
-}
-
-# ---------------------------------------------------------
-# 4. DATABASE
-# ---------------------------------------------------------
-# Increase timeout for long queries (optional but good for analytics)
-SQLLAB_ASYNC_TIME_LIMIT_SEC = 60 * 60 * 6  # 6 hours
+SQLLAB_ASYNC_TIME_LIMIT_SEC = 60 * 60 * 6
