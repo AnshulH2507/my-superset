@@ -14,6 +14,7 @@ ROW_LIMIT = 5000
 SESSION_COOKIE_SAMESITE = 'None'
 SESSION_COOKIE_SECURE = True
 SESSION_COOKIE_HTTPONLY = True
+PUBLIC_ROLE_LIKE_GAMMA = True
 # ---------------------------------------------------------
 # 2. EMBEDDING & CORS (Critical for Phase 5)
 # ---------------------------------------------------------
